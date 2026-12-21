@@ -1,27 +1,55 @@
-# Subscription Tracker
+# SubTrack — Subscription Tracker
 
-A tiny, privacy-friendly Python tool for students who juggle multiple
-subscriptions and free trials. It runs locally — no account, no bank linking,
-no API key — and shows:
+A privacy-friendly web app for students who juggle multiple subscriptions
+and free trials. It runs entirely in your browser — no account, no bank
+linking, no tracking — and helps you spot overlapping plans before they
+quietly drain your wallet.
 
-- each plan's next charge date and how many days away it is
-- the total monthly and yearly cost if every plan keeps running
-- how much you would save by keeping only the cheapest plan
+## Features
 
-## Run it
+- **Dashboard** — monthly and yearly spend, amount due in the next 7 days,
+  and potential savings from overlapping plans
+- **Upcoming renewals** — next charges sorted by date, with free-trial
+  conversion warnings
+- **Smart insights** — detects duplicate categories (e.g. two music plans),
+  flags expiring trials, and shows spend by category
+- **Full management** — add, edit, pause, resume and delete subscriptions;
+  monthly, yearly and weekly billing cycles are normalised automatically
+- **Search, filter and sort** by category, cost, name or renewal date
+- **Import / export** your data as JSON
+- **Local-first** — everything is stored in your browser's `localStorage`
+
+## Run the web app
+
+Open `index.html` in any modern browser, or serve the folder:
+
+```bash
+python3 -m http.server 8000
+# then visit http://localhost:8000
+```
+
+Demo data is loaded on first visit so you can explore immediately.
+Replace it with your own subscriptions using **+ Add subscription**.
+
+## Command-line version
+
+A tiny Python version is included too:
 
 ```bash
 python3 tracker.py
 ```
 
-## Make it yours
-
 Edit the `PLANS` list in `tracker.py` with your own subscriptions:
 name, monthly cost, next charge date, and a short note (for example,
 when a free trial needs to be cancelled by).
 
+## Tech
+
+Vanilla HTML, CSS and JavaScript — no build step, no dependencies.
+The Python CLI uses only the standard library.
+
 ## Ideas to extend it
 
-- Add college fees and other renewals to `PLANS`
-- Send yourself a reminder two days before each charge
-- Build a simple web page version with the same data
+- Browser notifications two days before each charge
+- Multi-currency support
+- A shared family plan view

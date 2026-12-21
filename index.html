@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubTrack — Subscription Tracker</title>
+  <meta name="description" content="Track subscriptions, free trials and renewal dates. Spot overlaps and stop unwanted charges." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">S</div>
+      <div>
+        <h1>SubTrack</h1>
+        <p>Subscriptions, trials &amp; renewals — under control.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="exportBtn" type="button">Export</button>
+      <label class="btn ghost file-btn">
+        Import
+        <input type="file" id="importInput" accept="application/json" hidden />
+      </label>
+      <button class="btn primary" id="addBtn" type="button">+ Add subscription</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stats" aria-label="Summary">
+      <article class="card stat">
+        <span class="stat-label">Monthly spend</span>
+        <strong id="statMonthly">₹0</strong>
+        <small id="statMonthlyNote">across active plans</small>
+      </article>
+      <article class="card stat">
+        <span class="stat-label">Yearly spend</span>
+        <strong id="statYearly">₹0</strong>
+        <small>if nothing changes</small>
+      </article>
+      <article class="card stat warn">
+        <span class="stat-label">Due in next 7 days</span>
+        <strong id="statDue">₹0</strong>
+        <small id="statDueNote">nothing due soon</small>
+      </article>
+      <article class="card stat good">
+        <span class="stat-label">Potential savings</span>
+        <strong id="statSavings">₹0/mo</strong>
+        <small id="statSavingsNote">no overlaps detected</small>
+      </article>
+    </section>
+
+    <section class="grid">
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Upcoming renewals</h2>
+          <span class="pill" id="upcomingCount">0</span>
+        </div>
+        <div id="upcomingList" class="upcoming"></div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-head">
+          <h2>Insights</h2>
+          <span class="pill soft">smart checks</span>
+        </div>
+        <div id="insights" class="insights"></div>
+        <h3 class="subhead">Spend by category</h3>
+        <div id="categoryBars" class="bars"></div>
+      </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head wrap">
+        <h2>All subscriptions</h2>
+        <div class="controls">
+          <input id="searchInput" type="search" placeholder="Search plans…" aria-label="Search subscriptions" />
+          <select id="categoryFilter" aria-label="Filter by category">
+            <option value="all">All categories</option>
+          </select>
+          <select id="sortSelect" aria-label="Sort subscriptions">
+            <option value="renewal">Next renewal</option>
+            <option value="cost-desc">Cost: high to low</option>
+            <option value="cost-asc">Cost: low to high</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+      </div>
+      <div id="subsGrid" class="subs"></div>
+      <div id="emptyState" class="empty" hidden>
+        <p>No subscriptions match that search.</p>
+        <button class="btn ghost" id="resetBtn" type="button">Reset demo data</button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Your data stays in your browser (localStorage). No account, no bank linking, no tracking.</p>
+    </footer>
+  </main>
+
+  <dialog id="subDialog" class="dialog">
+    <form id="subForm" method="dialog">
+      <div class="dialog-head">
+        <h2 id="dialogTitle">Add subscription</h2>
+        <button class="icon-btn" id="closeDialog" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <input type="hidden" id="fieldId" />
+
+      <label>
+        Name
+        <input id="fieldName" required maxlength="60" placeholder="e.g. Music Student Plan" />
+      </label>
+
+      <div class="form-row">
+        <label>
+          Cost (₹)
+          <input id="fieldCost" required type="number" min="0" step="1" placeholder="69" />
+        </label>
+        <label>
+          Billing cycle
+          <select id="fieldCycle">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="weekly">Weekly</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <label>
+          Next charge date
+          <input id="fieldDate" required type="date" />
+        </label>
+        <label>
+          Category
+          <select id="fieldCategory">
+            <option>Music</option>
+            <option>Video</option>
+            <option>Cloud</option>
+            <option>Productivity</option>
+            <option>Gaming</option>
+            <option>Fitness</option>
+            <option>Education</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="fieldTrial" type="checkbox" />
+        This is a free trial (warn me before it converts)
+      </label>
+
+      <label>
+        Notes
+        <input id="fieldNotes" maxlength="120" placeholder="e.g. cancel a day before renewal" />
+      </label>
+
+      <div class="dialog-actions">
+        <button class="btn ghost" id="cancelDialog" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Save subscription</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
