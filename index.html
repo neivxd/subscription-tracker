@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SubTrack — Subscription Tracker</title>
   <meta name="description" content="Track subscriptions, free trials and renewal dates. Spot overlaps and stop unwanted charges." />
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -19,6 +22,14 @@
       </div>
     </div>
     <div class="top-actions">
+      <select id="currencySelect" aria-label="Currency">
+        <option value="₹">₹ INR</option>
+        <option value="$">$ USD</option>
+        <option value="€">€ EUR</option>
+        <option value="£">£ GBP</option>
+      </select>
+      <button class="btn ghost" id="themeBtn" type="button" aria-label="Toggle light and dark theme">☀️ Light</button>
+      <button class="btn ghost" id="notifyBtn" type="button">🔔 Reminders</button>
       <button class="btn ghost" id="exportBtn" type="button">Export</button>
       <label class="btn ghost file-btn">
         Import
@@ -52,6 +63,18 @@
       </article>
     </section>
 
+    <section class="card panel budget-panel">
+      <div class="panel-head wrap">
+        <h2>Monthly budget</h2>
+        <label class="budget-input">
+          Budget
+          <input id="budgetInput" type="number" min="0" step="50" aria-label="Monthly budget" />
+        </label>
+      </div>
+      <div class="budget-track"><div id="budgetFill" class="budget-fill"></div></div>
+      <p class="meta" id="budgetNote"></p>
+    </section>
+
     <section class="grid">
       <div class="card panel">
         <div class="panel-head">
@@ -68,8 +91,19 @@
         </div>
         <div id="insights" class="insights"></div>
         <h3 class="subhead">Spend by category</h3>
-        <div id="categoryBars" class="bars"></div>
+        <div class="donut-wrap">
+          <div id="categoryDonut" class="donut" aria-hidden="true"><span id="donutCentre"></span></div>
+          <div id="categoryBars" class="bars"></div>
+        </div>
       </div>
+    </section>
+
+    <section class="card panel">
+      <div class="panel-head">
+        <h2>Next 30 days</h2>
+        <span class="pill soft" id="timelineTotal"></span>
+      </div>
+      <div id="timeline" class="timeline"></div>
     </section>
 
     <section class="card panel">
@@ -116,7 +150,7 @@
 
       <div class="form-row">
         <label>
-          Cost (₹)
+          Cost
           <input id="fieldCost" required type="number" min="0" step="1" placeholder="69" />
         </label>
         <label>
@@ -166,7 +200,10 @@
     </form>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden>Undo</button>
+  </div>
 
   <script src="app.js"></script>
 </body>

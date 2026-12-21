@@ -16,8 +16,16 @@ quietly drain your wallet.
 - **Full management** — add, edit, pause, resume and delete subscriptions;
   monthly, yearly and weekly billing cycles are normalised automatically
 - **Search, filter and sort** by category, cost, name or renewal date
-- **Import / export** your data as JSON
+- **Monthly budget** with a progress bar and over-budget warnings
+- **Next-30-days timeline** of every charge coming up, plus a category
+  donut chart
+- **Renewal reminders** via browser notifications for charges and trial
+  endings due within two days
+- **Light / dark theme** and a currency selector (₹, $, €, £)
+- **Installable PWA** — add it to your home screen and use it offline
+- **Import / export** your data as JSON, with undo for accidental deletes
 - **Local-first** — everything is stored in your browser's `localStorage`
+- Keyboard shortcuts: `N` to add a subscription, `/` to search
 
 ## Run the web app
 

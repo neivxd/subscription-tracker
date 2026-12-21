@@ -1,6 +1,7 @@
 "use strict";
 
 const STORAGE_KEY = "subtrack-subscriptions-v1";
+const SETTINGS_KEY = "subtrack-settings-v1";
 const CATEGORY_COLORS = {
   Music: "#7c5cff",
   Video: "#ff5c7a",
@@ -13,7 +14,20 @@ const CATEGORY_COLORS = {
 };
 
 const $ = (id) => document.getElementById(id);
-const money = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+
+const settings = (() => {
+  try {
+    return { currency: "₹", theme: "dark", budget: 1000, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) };
+  } catch (_) {
+    return { currency: "₹", theme: "dark", budget: 1000 };
+  }
+})();
+
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+
+const money = (n) => settings.currency + Math.round(n).toLocaleString("en-IN");
 
 function daysFromNow(days) {
   const d = new Date();
@@ -103,10 +117,45 @@ function overlapSavings() {
 function render() {
   save();
   renderStats();
+  renderBudget();
   renderUpcoming();
   renderInsights();
+  renderTimeline();
   renderCategoryFilter();
   renderSubs();
+}
+
+function renderBudget() {
+  const monthly = active().reduce((sum, s) => sum + monthlyCost(s), 0);
+  const budget = Number(settings.budget) || 0;
+  $("budgetInput").value = budget || "";
+  const pct = budget > 0 ? Math.min(100, monthly / budget * 100) : 0;
+  const fill = $("budgetFill");
+  fill.style.width = pct + "%";
+  fill.classList.toggle("over", budget > 0 && monthly > budget);
+  $("budgetNote").textContent = budget > 0
+    ? monthly > budget
+      ? `${money(monthly)} of ${money(budget)} — ${money(monthly - budget)} over budget. Cutting one overlapping plan could fix this.`
+      : `${money(monthly)} of ${money(budget)} — ${money(budget - monthly)} of headroom left this month.`
+    : "Set a monthly budget to see how your subscriptions stack up against it.";
+}
+
+function renderTimeline() {
+  const items = active()
+    .map((s) => ({ ...s, days: daysUntil(s.date) }))
+    .filter((s) => s.days >= 0 && s.days <= 30)
+    .sort((a, b) => a.days - b.days);
+  const total = items.reduce((sum, s) => sum + s.cost, 0);
+  $("timelineTotal").textContent = items.length ? `${money(total)} going out` : "nothing due";
+  $("timeline").innerHTML = items.length
+    ? items.map((s) => `
+      <div class="timeline-day">
+        <span class="timeline-date">${formatDate(s.date)}</span>
+        <span class="timeline-dot" style="background:${CATEGORY_COLORS[s.category] || CATEGORY_COLORS.Other}"></span>
+        <span class="timeline-name">${escapeHtml(s.name)}${s.trial ? `<span class="badge trial">TRIAL ENDS</span>` : ""}</span>
+        <span class="timeline-amount">${money(s.cost)}</span>
+      </div>`).join("")
+    : `<p class="meta">No charges in the next 30 days.</p>`;
 }
 
 function renderStats() {
@@ -213,6 +262,18 @@ function renderInsights() {
         <span class="bar-amount">${money(amount)}/mo</span>
       </div>`).join("")
     : `<p class="meta">No active spend yet.</p>`;
+
+  const totalSpend = rows.reduce((sum, [, amount]) => sum + amount, 0);
+  let cursor = 0;
+  const segments = rows.map(([category, amount]) => {
+    const start = cursor;
+    cursor += totalSpend ? amount / totalSpend * 360 : 0;
+    return `${CATEGORY_COLORS[category] || CATEGORY_COLORS.Other} ${start}deg ${cursor}deg`;
+  });
+  $("categoryDonut").style.background = segments.length
+    ? `conic-gradient(${segments.join(", ")})`
+    : "rgba(127, 140, 180, 0.18)";
+  $("donutCentre").textContent = totalSpend ? money(totalSpend) + "/mo" : "—";
 }
 
 function renderCategoryFilter() {
@@ -277,11 +338,20 @@ function escapeHtml(value) {
   }[ch]));
 }
 
-function toast(message) {
+let toastTimer = null;
+
+function toast(message, undo = null) {
   const el = $("toast");
-  el.textContent = message;
+  $("toastText").textContent = message;
+  const action = $("toastAction");
+  action.hidden = !undo;
+  action.onclick = () => {
+    if (undo) undo();
+    el.classList.remove("show");
+  };
   el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), undo ? 6000 : 2600);
 }
 
 /* ---------- Add / edit dialog ---------- */
@@ -345,10 +415,14 @@ $("subsGrid").addEventListener("click", (event) => {
     toast(sub.paused ? `${sub.name} paused` : `${sub.name} resumed`);
     render();
   }
-  if (button.dataset.action === "delete" && confirm(`Delete ${sub.name}?`)) {
+  if (button.dataset.action === "delete") {
+    const removed = sub;
     subscriptions = subscriptions.filter((s) => s.id !== sub.id);
-    toast(`${sub.name} deleted`);
     render();
+    toast(`${removed.name} deleted`, () => {
+      subscriptions.push(removed);
+      render();
+    });
   }
 });
 
@@ -404,4 +478,79 @@ $("importInput").addEventListener("change", async (event) => {
   event.target.value = "";
 });
 
+  /* ---------- Settings: theme, currency, budget ---------- */
+
+function applyTheme() {
+  document.body.classList.toggle("light", settings.theme === "light");
+  $("themeBtn").textContent = settings.theme === "light" ? "🌙 Dark" : "☀️ Light";
+}
+
+$("themeBtn").addEventListener("click", () => {
+  settings.theme = settings.theme === "light" ? "dark" : "light";
+  saveSettings();
+  applyTheme();
+});
+
+$("currencySelect").value = settings.currency;
+$("currencySelect").addEventListener("change", (event) => {
+  settings.currency = event.target.value;
+  saveSettings();
+  render();
+});
+
+$("budgetInput").addEventListener("change", (event) => {
+  settings.budget = Number(event.target.value) || 0;
+  saveSettings();
+  renderBudget();
+});
+
+/* ---------- Renewal reminders ---------- */
+
+function checkReminders() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  for (const sub of active()) {
+    const days = daysUntil(sub.date);
+    if (days >= 0 && days <= 2) {
+      new Notification(
+        sub.trial ? `${sub.name} trial ends ${dueLabel(days)}` : `${sub.name} renews ${dueLabel(days)}`,
+        { body: `${money(sub.cost)} will be charged on ${formatDate(sub.date)}.${sub.trial ? " Cancel before then to avoid it." : ""}` }
+      );
+    }
+  }
+}
+
+$("notifyBtn").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    toast("Notifications are not supported in this browser");
+    return;
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === "granted") {
+    toast("Reminders on — we'll flag renewals due within 2 days");
+    checkReminders();
+  } else {
+    toast("Reminders blocked in browser settings");
+  }
+});
+
+/* ---------- Keyboard shortcuts ---------- */
+
+document.addEventListener("keydown", (event) => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || "");
+  if (typing || dialog.open) return;
+  if (event.key.toLowerCase() === "n") openDialog();
+  if (event.key === "/") {
+    event.preventDefault();
+    $("searchInput").focus();
+  }
+});
+
+/* ---------- PWA: offline support ---------- */
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js").catch(() => {});
+}
+
+applyTheme();
 render();
+checkReminders();
