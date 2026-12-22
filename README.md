@@ -1,9 +1,16 @@
 # SubTrack — Subscription Tracker
 
+**▶ Live demo: https://neivxd.github.io/subscription-tracker/**
+
 A privacy-friendly web app for students who juggle multiple subscriptions
 and free trials. It runs entirely in your browser — no account, no bank
 linking, no tracking — and helps you spot overlapping plans before they
 quietly drain your wallet.
+
+New here? Open the demo, replace the sample plans with your own, and
+install it to your home screen. Found a bug or have an idea?
+[Open an issue](https://github.com/neivxd/subscription-tracker/issues) —
+contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Features
 
