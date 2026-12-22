@@ -28,7 +28,9 @@ contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
   donut chart
 - **Renewal reminders** via browser notifications for charges and trial
   endings due within two days
-- **Light / dark theme** and a currency selector (₹, $, €, £)
+- **Light / dark theme** and a currency selector (INR, USD, EUR, GBP, AED, SGD, AUD).
+  Your browser remembers the selection. Switching currency changes the displayed
+  prefix without converting subscription costs or your budget.
 - **Installable PWA** — add it to your home screen and use it offline
 - **Import / export** your data as JSON, with undo for accidental deletes
 - **Local-first** — everything is stored in your browser's `localStorage`

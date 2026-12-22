@@ -27,7 +27,10 @@ function saveSettings() {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-const money = (n) => settings.currency + Math.round(n).toLocaleString("en-IN");
+function money(n) {
+  const prefix = settings.currency === "AED" ? "AED\u00a0" : settings.currency;
+  return prefix + Math.round(n).toLocaleString("en-IN");
+}
 
 function daysFromNow(days) {
   const d = new Date();
