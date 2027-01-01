@@ -180,7 +180,7 @@ function renderStats() {
 
 function avatar(sub) {
   const color = CATEGORY_COLORS[sub.category] || CATEGORY_COLORS.Other;
-  return `<div class="avatar" style="background:${color}">${escapeHtml(sub.name.trim().charAt(0).toUpperCase() || "S")}</div>`;
+  return `<div class="avatar" aria-hidden="true" style="background:${color}">${escapeHtml(sub.name.trim().charAt(0).toUpperCase() || "S")}</div>`;
 }
 
 function badges(sub) {
@@ -324,9 +324,9 @@ function renderSubs() {
       <div class="progress"><div style="width:${progress}%"></div></div>
       <div class="meta">${s.paused ? "Paused — not counted in totals" : days < 0 ? "Renewal date passed — update it" : `${days} day${days === 1 ? "" : "s"} until renewal`}</div>
       <div class="card-actions">
-        <button class="mini-btn" data-action="edit" data-id="${s.id}" type="button">Edit</button>
-        <button class="mini-btn" data-action="toggle" data-id="${s.id}" type="button">${s.paused ? "Resume" : "Pause"}</button>
-        <button class="mini-btn danger" data-action="delete" data-id="${s.id}" type="button">Delete</button>
+        <button class="mini-btn" data-action="edit" data-id="${escapeHtml(s.id)}" type="button" aria-label="Edit ${escapeHtml(s.name)}">Edit</button>
+        <button class="mini-btn" data-action="toggle" data-id="${escapeHtml(s.id)}" type="button" aria-label="${s.paused ? "Resume" : "Pause"} ${escapeHtml(s.name)}">${s.paused ? "Resume" : "Pause"}</button>
+        <button class="mini-btn danger" data-action="delete" data-id="${escapeHtml(s.id)}" type="button" aria-label="Delete ${escapeHtml(s.name)}">Delete</button>
       </div>
     </article>`;
   }).join("");
@@ -338,6 +338,13 @@ function escapeHtml(value) {
   }[ch]));
 }
 
+function focusCardAction(id, action) {
+  const target = [...$("subsGrid").querySelectorAll("[data-action]")].find(
+    (button) => button.dataset.id === id && button.dataset.action === action,
+  );
+  (target || $("searchInput")).focus();
+}
+
 let toastTimer = null;
 
 function toast(message, undo = null) {
@@ -347,11 +354,14 @@ function toast(message, undo = null) {
   action.hidden = !undo;
   action.onclick = () => {
     if (undo) undo();
+    action.hidden = true;
     el.classList.remove("show");
   };
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), undo ? 6000 : 2600);
+  // Keep Undo available until the next notification instead of hiding it
+  // while keyboard users are trying to reach it.
+  if (!undo) toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
 }
 
 /* ---------- Add / edit dialog ---------- */
@@ -399,6 +409,7 @@ $("subForm").addEventListener("submit", (event) => {
   }
   dialog.close();
   render();
+  if (id) focusCardAction(id, "edit");
 });
 
 /* ---------- Card actions ---------- */
@@ -414,6 +425,7 @@ $("subsGrid").addEventListener("click", (event) => {
     sub.paused = !sub.paused;
     toast(sub.paused ? `${sub.name} paused` : `${sub.name} resumed`);
     render();
+    focusCardAction(sub.id, "toggle");
   }
   if (button.dataset.action === "delete") {
     const removed = sub;
@@ -422,7 +434,9 @@ $("subsGrid").addEventListener("click", (event) => {
     toast(`${removed.name} deleted`, () => {
       subscriptions.push(removed);
       render();
+      focusCardAction(removed.id, "delete");
     });
+    $("toastAction").focus();
   }
 });
 
@@ -450,6 +464,8 @@ $("exportBtn").addEventListener("click", () => {
   URL.revokeObjectURL(link.href);
   toast("Exported subscriptions as JSON");
 });
+
+$("importBtn").addEventListener("click", () => $("importInput").click());
 
 $("importInput").addEventListener("change", async (event) => {
   const file = event.target.files[0];

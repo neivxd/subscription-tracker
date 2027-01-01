@@ -10,6 +10,7 @@
   --warn: #ffb020;
   --danger: #ff5c7a;
   --radius: 20px;
+  --focus: #c8bcff;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -78,10 +79,9 @@ h2 { margin: 0; font-size: 19px; }
 .btn:hover { filter: brightness(1.15); }
 .btn.primary {
   border: 0;
-  background: linear-gradient(135deg, var(--accent), #9a6bff);
+  background: linear-gradient(135deg, #5a3dce, #7140c7);
   color: white;
 }
-.file-btn { display: inline-flex; }
 
 .card {
   background: var(--panel);
@@ -154,7 +154,7 @@ h2 { margin: 0; font-size: 19px; }
   width: 42px; height: 42px; flex: 0 0 auto;
   display: grid; place-items: center;
   border-radius: 13px;
-  font-weight: 800; color: white;
+  font-weight: 800; color: #0b1020;
 }
 .renewal h3, .sub-card h3 { margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
@@ -193,7 +193,10 @@ input, select {
   font: inherit;
   font-size: 14px;
 }
-input:focus, select:focus { outline: 2px solid rgba(124, 92, 255, 0.65); border-color: transparent; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 
 .subs {
   display: grid;
@@ -207,7 +210,7 @@ input:focus, select:focus { outline: 2px solid rgba(124, 92, 255, 0.65); border-
   padding: 16px;
   background: rgba(255, 255, 255, 0.035);
 }
-.sub-card.paused { opacity: 0.55; }
+.sub-card.paused { border-style: dashed; }
 .sub-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .sub-price { font-size: 24px; font-weight: 850; margin: 14px 0 2px; letter-spacing: -0.02em; }
 .sub-price small { font-size: 13px; color: var(--muted); font-weight: 650; }
@@ -284,6 +287,7 @@ body.light {
   --text: #141a30;
   --muted: #5b6480;
   --line: rgba(20, 26, 48, 0.12);
+  --focus: #4d30ac;
 }
 body.light .bg-glow {
   background:
@@ -292,6 +296,13 @@ body.light .bg-glow {
 }
 body.light input, body.light select { background: rgba(255, 255, 255, 0.9); }
 body.light .dialog { background: #ffffff; }
+body.light .stat.warn strong { color: #925600; }
+body.light .stat.good strong { color: #087554; }
+body.light .pill { color: #50359c; }
+body.light .pill.soft { color: #07543e; }
+body.light .badge.trial { color: #754500; }
+body.light .badge.soon, body.light .mini-btn.danger { color: #a11d3a; }
+body.light .toast { --focus: #c8bcff; }
 body.light .toast { background: #141a30; color: #f4f6ff; }
 body.light .renewal, body.light .insight, body.light .sub-card { background: rgba(255, 255, 255, 0.55); }
 
