@@ -31,10 +31,8 @@
       <button class="btn ghost" id="themeBtn" type="button" aria-label="Toggle light and dark theme">☀️ Light</button>
       <button class="btn ghost" id="notifyBtn" type="button">🔔 Reminders</button>
       <button class="btn ghost" id="exportBtn" type="button">Export</button>
-      <label class="btn ghost file-btn">
-        Import
-        <input type="file" id="importInput" accept="application/json" hidden />
-      </label>
+      <button class="btn ghost" id="importBtn" type="button">Import</button>
+      <input type="file" id="importInput" accept="application/json" hidden />
       <button class="btn primary" id="addBtn" type="button">+ Add subscription</button>
     </div>
   </header>
@@ -134,7 +132,7 @@
     </footer>
   </main>
 
-  <dialog id="subDialog" class="dialog">
+  <dialog id="subDialog" class="dialog" aria-labelledby="dialogTitle">
     <form id="subForm" method="dialog">
       <div class="dialog-head">
         <h2 id="dialogTitle">Add subscription</h2>
